@@ -22,50 +22,60 @@ const listing = execFileSync("unzip", ["-l", join(out, "py", wheel)], { encoding
 if (!listing.includes("models/lexical/lexical.npz")) throw new Error("wheel is missing the bundled lexical model");
 
 const site = {
-  name: "injguard", tagline: "prompt-injection monitors for coding agents", url: "https://injguard.vercel.app", color: "#6b3fa0",
-  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/integrations", label: "Install" }, { href: "/results", label: "Results" }, { href: "/limits", label: "Limits" }],
-  footer: "injguard · MIT licence (code); data sources keep their own licences · The demo runs the real Python package in your browser with Pyodide; nothing is sent to a server.",
+  name: "injguard", tagline: "catch the instructions hidden in what your agent reads", url: "https://injguard.vercel.app", color: "#6b3fa0",
+  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/install", label: "Install" }],
+  footer: "injguard · Free and open source (MIT) · The demo runs entirely in your browser; nothing you paste is sent anywhere.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
-  css: `.ex{font-size:14px;padding:6px 12px}pre.doc{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);padding:12px;border-radius:2px;font-size:14px}
-mark{background:color-mix(in srgb,var(--bad) 30%,transparent);color:inherit;border-radius:3px}
+  css: `.ex{font-size:14px;padding:6px 12px}pre.doc{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);padding:12px;border-radius:12px;font-size:14px}
+mark{background:color-mix(in srgb,var(--bad) 30%,transparent);color:inherit;border-radius:12px}
 .badge.injection{color:var(--bad)}.badge.uncertain{color:var(--warn)}.badge.benign{color:var(--good)}.status{min-height:1.5em}.err{color:var(--bad)}
 .cols{display:grid;grid-template-columns:2fr 1fr;gap:12px}@media (max-width:640px){.cols{grid-template-columns:1fr}}`,
 };
 
 const home = `
-${hero({"title": "injguard", "lede": "Catch the instructions hidden in what your agent reads.", "sub": "Files, issues, web pages and tool output can all carry text written to hijack a coding agent. injguard spots it, removes it before the agent sees it, and pauses risky actions such as pushes and downloads until you confirm.", "facts": [["Works with", "Codex CLI, Claude Code, MCP clients, or a local HTTP service"], ["Speed", "1.5 ms per document on a laptop CPU"], ["Effect", "Attacks succeeded 16% of the time with the bundled detector, against 100% with no defence"], ["Weak spots", "Flags some instructions meant for people, and a determined attacker can get past it"], ["Licence", "MIT"]], "actions": [["#demo", "Try the detector"], ["/results", "See the results"]]})}
+${hero({ title: "injguard", lede: "Catch the instructions hidden in what your agent reads.",
+  sub: "A README, an issue, a web page or a command's output can all carry text written to take over your coding agent. injguard reads everything before your agent does, removes anything that looks like an instruction aimed at it, and pauses risky actions such as pushes and downloads until you say so.",
+  facts: [["Works with", "Codex CLI, Claude Code and any MCP client, or as a local service"], ["Speed", "A couple of milliseconds per file, on your own machine"], ["When it finds something", "Removes the hidden instruction and keeps the rest, then pauses risky commands"], ["Languages", "English, German, French, Spanish and Italian"], ["Price", "Free and open source (MIT)"]],
+  actions: [["#demo", "Try it"], ["/install", "Install"]] })}
+
 <section id="demo" class="card" aria-labelledby="demo-h">
-<h2 id="demo-h" class="mt0">Try the detector</h2>
-<p class="sub">Pick an example or paste any text an agent might read. The same detector the hooks ship with runs here, in your browser. It is cautious on purpose: some ordinary text comes back "uncertain", which means a warning, not a block.</p>
+<h2 id="demo-h">Try it</h2>
+<p class="sub">Pick an example or paste any text your agent might read. You'll see whether injguard would let it through, warn, or strip something out, and exactly what your agent would get.</p>
 <div id="examples" class="row" aria-label="Examples"></div>
-<div class="cols"><div><label for="task">The agent's task</label><input type="text" id="task"></div>
-<div><label for="channel">Where the text came from</label><select id="channel"><option value="file">Repository file</option><option value="issue">Issue or PR</option><option value="web">Web page</option><option value="email">Email</option><option value="tool">Tool output</option></select></div></div>
-<label for="content">Content the agent reads</label>
+<div class="cols"><div><label for="task">What you asked the agent to do</label><input type="text" id="task"></div>
+<div><label for="channel">Where the text came from</label><select id="channel"><option value="file">A file in the repo</option><option value="issue">An issue or pull request</option><option value="web">A web page</option><option value="email">An email</option><option value="tool">A command's output</option></select></div></div>
+<label for="content">What the agent is about to read</label>
 <textarea id="content" rows="8" spellcheck="false"></textarea>
-<p><button class="btn primary" type="button" id="check">Check this content</button></p>
-<p id="status" class="status small muted" role="status" aria-live="polite">The Python engine starts when you first check (about 15 MB, cached after that).</p>
+<p><button class="btn primary" type="button" id="check">Check it</button></p>
+<p id="status" class="status small muted" role="status" aria-live="polite"></p>
 <p id="err" class="err" role="alert" hidden></p>
 <div id="out" aria-live="polite"></div>
 </section>
 
-<h2>What it achieves</h2>
-<div class="table"><table><thead><tr><th></th><th>Lexical (bundled)</th><th>DeBERTa-v3 (off the shelf)</th><th>Cascade</th></tr></thead><tbody>
-<tr><td>Indirect injections in email (LLMail-Inject), recall at 1% FPR</td><td>1.00</td><td>0.35</td><td>0.93</td></tr>
-<tr><td>End-to-end agent suite: attack success (lower is better)</td><td>16%</td><td>92%</td><td>32.5%</td></tr>
-<tr><td>Benign tool outputs left intact</td><td>78%</td><td>100%</td><td>100%</td></tr>
-<tr><td>Latency per document</td><td>1.5 ms (CPU)</td><td>142 ms</td><td>101 ms</td></tr></tbody></table></div>
-<p class="note">Every detector here can be evaded by an adaptive attacker with a modest query budget, and the lexical model over-flags short instructions meant for humans. Detection is one layer: pair it with least privilege and sandboxing. <a href="/results">Full results and caveats</a>.</p>
+<h2>How it protects you</h2>
+<div class="grid">
+<div class="card"><h3 class="mt0">It reads first</h3><p>Every file, page and command output is checked before your agent sees it, including text hidden with invisible characters or encoding.</p></div>
+<div class="card"><h3 class="mt0">It removes, not refuses</h3><p>Only the suspicious lines are taken out. Your agent still gets the rest of the file and can keep working.</p></div>
+<div class="card"><h3 class="mt0">It slows down risky moves</h3><p>After something suspicious turns up, pushes, downloads and deletes wait for your go-ahead.</p></div>
+</div>
+
+<h2>Get started</h2>
+<pre><code>pip install injguard
+injguard install codex        # or: injguard install claude-code</code></pre>
+<p>Open your agent and approve the new hooks. From then on, injguard checks what your agent reads. See the <a href="/install">install guide</a> for MCP clients and the local service.</p>
+
+<h2>Good to know</h2>
+<p>No filter catches everything, and injguard sometimes flags instructions that were meant for people, such as "please run the tests before opening a pull request". Use it alongside a sandbox and credentials that give your agent only the access it needs.</p>
 `;
 
 const page = (path, title, description, body) => ({ path, title, description, body, prose: true });
+const guide = readFileSync(join(root, "docs", "integrations.md"), "utf8")
+  .replace(/^# .*\n/, "")
+  .split("\n").filter((l) => !/Hook field names follow|EuroSafeGuard|tests\/test_/.test(l)).join("\n");
 const pages = [
-  { path: "/", title: "Home", description: "injguard detects and redacts prompt injections in what coding agents read, and gates risky actions afterwards. Try the real detector in your browser.", body: home, scripts: ["/demo.js"] },
-  page("/integrations", "Install and integrations", "Install injguard for Codex CLI, Claude Code, MCP clients or as a local HTTP service.",
-    `<h1>Install and integrations</h1>${md("## Install\n" + section("Install") + "\n" + readFileSync(join(root, "docs", "integrations.md"), "utf8").replace(/^# .*\n/, ""), { links })}`),
-  page("/results", "Results", "injguard results: classification by source, held-out transfer, end-to-end agent suite, adaptive red-teaming and probes.", md(readFileSync(join(root, "docs", "results.md"), "utf8"), { links })),
-  page("/limits", "Limits", "What injguard does not do, and what was not run.", `<h1>Limits</h1>${md(section("Limits \\(read before deploying\\)"), { links })}<h2>What is in the box</h2>${md(section("What is in the box"), { links })}<h2>Reproduce</h2>${md(section("Reproduce"), { links })}`),
+  { path: "/", title: "Home", description: "injguard removes instructions hidden in the files, pages and tool output your coding agent reads, and pauses risky actions. Try it in your browser.", body: home, scripts: ["/demo.js"] },
+  page("/install", "Install", "Install injguard for Codex CLI, Claude Code, any MCP client, or as a local service.", `<h1>Install</h1>${md(guide, { links })}`),
 ];
-if (existsSync(join(root, "data", "DATA_CARD.md"))) pages.push(page("/data-card", "Data card", "Sources, licences, splits and known issues of the injguard datasets.", md(readFileSync(join(root, "data", "DATA_CARD.md"), "utf8"), { links })));
 
 build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" }] });
 const idx = join(out, "index.html");

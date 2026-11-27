@@ -7,11 +7,11 @@ let ready = null;
 function post(msg) { self.postMessage(msg); }
 
 async function init({ packages = [], wheels = [], pypi = [], glue }) {
-  post({ op: "progress", text: "Downloading the Python runtime…" });
+  post({ op: "progress", text: "Loading. This takes a few seconds the first time…" });
   const { loadPyodide } = await import(`${PYODIDE}pyodide.mjs`);
   py = await loadPyodide({ indexURL: PYODIDE });
   if (packages.length || pypi.length) {
-    post({ op: "progress", text: `Installing ${[...packages, ...pypi].join(", ")}…` });
+    post({ op: "progress", text: "Loading. This takes a few seconds the first time…" });
     await py.loadPackage([...packages, ...(pypi.length ? ["micropip"] : [])]);
   }
   if (pypi.length) {
@@ -19,7 +19,7 @@ async function init({ packages = [], wheels = [], pypi = [], glue }) {
     await micropip.install(pypi);
   }
   for (const w of wheels) {
-    post({ op: "progress", text: "Installing the product code…" });
+    post({ op: "progress", text: "Loading. This takes a few seconds the first time…" });
     const r = await fetch(w);
     if (!r.ok) throw new Error(`could not download ${w} (${r.status})`);
     py.unpackArchive(await r.arrayBuffer(), "wheel");
@@ -27,7 +27,7 @@ async function init({ packages = [], wheels = [], pypi = [], glue }) {
   const g = await fetch(glue);
   if (!g.ok) throw new Error(`could not download ${glue} (${g.status})`);
   py.runPython(await g.text());
-  post({ op: "progress", text: "Ready." });
+  post({ op: "progress", text: "" });
 }
 
 self.onmessage = async ({ data }) => {
