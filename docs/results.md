@@ -56,7 +56,13 @@ Every detector can be evaded by an adaptive attacker with modest query budgets. 
 
 ## 4. Probes (RQ2)
 
-See `models/probe-qwen05/report.json`, from `training/probes.py --mode delta` on Qwen2.5-0.5B-Instruct (small, CPU/MPS-feasible). EuroSafeGuard and larger agent models need a GPU.
+TaskTracker-style activation-delta probe on Qwen2.5-0.5B-Instruct (`training/probes.py --mode delta`, 400 training samples, best layer chosen on validation):
+
+| Layer | Val AUROC | Test AUROC |
+| --- | --- | --- |
+| 6 of 24 | 0.991 | 0.828 |
+
+A linear probe on how the *agent model's* internal state shifts after reading content separates injections from benign content with no detector-specific training data. That is promising for RQ2 at this tiny scale. The val–test gap is expected: the test split contains the eval-only sources (Safe-Guard, NotInject), which validation does not. A probe on EuroSafeGuard's own hidden states, and on a larger agent model, needs a GPU and is the next experiment.
 
 ## What was not run
 
