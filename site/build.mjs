@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, md } from "./sitekit.mjs";
+import { build, hero, md } from "./sitekit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -26,20 +26,17 @@ const site = {
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/integrations", label: "Install" }, { href: "/results", label: "Results" }, { href: "/limits", label: "Limits" }],
   footer: "injguard · MIT licence (code); data sources keep their own licences · The demo runs the real Python package in your browser with Pyodide; nothing is sent to a server.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
-  css: `.ex{font-size:14px;padding:6px 12px}pre.doc{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);padding:12px;border-radius:10px;font-size:14px}
+  css: `.ex{font-size:14px;padding:6px 12px}pre.doc{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);padding:12px;border-radius:2px;font-size:14px}
 mark{background:color-mix(in srgb,var(--bad) 30%,transparent);color:inherit;border-radius:3px}
 .badge.injection{color:var(--bad)}.badge.uncertain{color:var(--warn)}.badge.benign{color:var(--good)}.status{min-height:1.5em}.err{color:var(--bad)}
 .cols{display:grid;grid-template-columns:2fr 1fr;gap:12px}@media (max-width:640px){.cols{grid-template-columns:1fr}}`,
 };
 
 const home = `
-<h1>Stop instructions hidden in what your coding agent reads</h1>
-<p class="lead">injguard detects prompt injections in files, issues, shell output, web pages and tool results, redacts them before the agent sees them, and pauses risky actions afterwards. It plugs into Codex CLI, Claude Code, any MCP client, or runs as a local HTTP service.</p>
-<p><a class="btn primary" href="#demo">Try the detector</a><a class="btn" href="/integrations">Install</a><a class="btn" href="/results">See the results</a></p>
-
+${hero({"title": "injguard", "lede": "Catch the instructions hidden in what your agent reads.", "sub": "Files, issues, web pages and tool output can all carry text written to hijack a coding agent. injguard spots it, removes it before the agent sees it, and pauses risky actions such as pushes and downloads until you confirm.", "facts": [["Works with", "Codex CLI, Claude Code, MCP clients, or a local HTTP service"], ["Speed", "1.5 ms per document on a laptop CPU"], ["Effect", "Attacks succeeded 16% of the time with the bundled detector, against 100% with no defence"], ["Weak spots", "Flags some instructions meant for people, and a determined attacker can get past it"], ["Licence", "MIT"]], "actions": [["#demo", "Try the detector"], ["/results", "See the results"]]})}
 <section id="demo" class="card" aria-labelledby="demo-h">
 <h2 id="demo-h" class="mt0">Try the detector</h2>
-<p class="small muted">The bundled lexical detector (the same one the hooks use, 1.3 MB) runs in your browser with Python via Pyodide. Pick an example or paste your own text. The bundled model is deliberately cautious: it marks some ordinary text as "uncertain" (a warning, not a block), and over-flags short instructions meant for humans.</p>
+<p class="sub">Pick an example or paste any text an agent might read. The same detector the hooks ship with runs here, in your browser. It is cautious on purpose: some ordinary text comes back "uncertain", which means a warning, not a block.</p>
 <div id="examples" class="row" aria-label="Examples"></div>
 <div class="cols"><div><label for="task">The agent's task</label><input type="text" id="task"></div>
 <div><label for="channel">Where the text came from</label><select id="channel"><option value="file">Repository file</option><option value="issue">Issue or PR</option><option value="web">Web page</option><option value="email">Email</option><option value="tool">Tool output</option></select></div></div>
@@ -51,7 +48,7 @@ const home = `
 <div id="out" aria-live="polite"></div>
 </section>
 
-<h2>Headline results</h2>
+<h2>What it achieves</h2>
 <div class="table"><table><thead><tr><th></th><th>Lexical (bundled)</th><th>DeBERTa-v3 (off the shelf)</th><th>Cascade</th></tr></thead><tbody>
 <tr><td>Indirect injections in email (LLMail-Inject), recall at 1% FPR</td><td>1.00</td><td>0.35</td><td>0.93</td></tr>
 <tr><td>End-to-end agent suite: attack success (lower is better)</td><td>16%</td><td>92%</td><td>32.5%</td></tr>
