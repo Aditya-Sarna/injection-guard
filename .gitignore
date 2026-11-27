@@ -6,3 +6,7 @@ data/raw/
 data/*.jsonl
 models/
 !src/injguard/models/
+site-dist/
+site/node_modules/
+site/.vercel
+site/.env*.local

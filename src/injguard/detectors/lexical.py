@@ -12,7 +12,6 @@ from pathlib import Path
 
 import numpy as np
 from scipy.sparse import csr_matrix, hstack
-from sklearn.linear_model import LogisticRegression
 
 from ..heuristics import CUES, cue_vector
 from ..normalize import deobfuscate
@@ -61,14 +60,33 @@ def featurize(contents: list[str]) -> csr_matrix:
     return hstack([sp, csr_matrix(np.array(dense, np.float32))]).tocsr()
 
 
+class _Linear:
+    """Inference-only logistic model: the same maths as sklearn's predict_proba for a binary LogisticRegression,
+    without importing scikit-learn (keeps installs and the in-browser demo small)."""
+
+    def __init__(self, coef: np.ndarray, intercept: np.ndarray):
+        self.coef_ = coef
+        self.intercept_ = intercept
+        self.classes_ = np.array([0, 1])
+
+    def predict_proba(self, X) -> np.ndarray:
+        z = np.asarray(X @ self.coef_.T).ravel() + self.intercept_[0]
+        p = 1.0 / (1.0 + np.exp(-z))
+        return np.column_stack([1.0 - p, p])
+
+
 class LexicalDetector(Detector):
     name = "lexical"
 
     def __init__(self, C: float = 4.0):
-        self.clf = LogisticRegression(C=C, max_iter=4000, class_weight="balanced")
+        self.C = C
+        self.clf = None
         self.fitted = False
 
     def fit(self, contents: list[str], y: list[int]) -> LexicalDetector:
+        from sklearn.linear_model import LogisticRegression  # training only
+
+        self.clf = LogisticRegression(C=self.C, max_iter=4000, class_weight="balanced")
         self.clf.fit(featurize(contents), np.array(y))
         self.fitted = True
         return self
@@ -106,8 +124,6 @@ class LexicalDetector(Detector):
         n = meta["dim"] + meta["n_dense"]
         coef = np.zeros((1, n), np.float64)
         coef[0, z["idx"]] = z["val"]
-        d.clf.coef_ = coef
-        d.clf.intercept_ = z["intercept"].astype(np.float64)
-        d.clf.classes_ = np.array([0, 1])
+        d.clf = _Linear(coef, z["intercept"].astype(np.float64))
         d.fitted = True
         return d

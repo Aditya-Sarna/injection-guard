@@ -1,5 +1,7 @@
 # injguard
 
+**Website and in-browser demo:** https://injguard.vercel.app
+
 **Prompt-injection monitors for coding agents.** injguard detects instructions hidden in what an agent *reads* (repository files, issues, shell output, web pages, MCP results) and stops them from steering the agent. It ships as a drop-in safety layer for **Codex CLI** (native lifecycle hooks), **Claude Code**, any **MCP** client, and a local HTTP service. It also includes the dataset pipeline, detectors, training scripts and evaluation harness needed to extend **EuroSafeGuard** to indirect prompt injection.
 
 ```text
@@ -50,6 +52,17 @@ uv run injguard train                                         # lexical detector
 uv run python scripts_compare.py                              # lexical vs DeBERTa vs cascade, agent suite, red-team
 uv run python training/probes.py --model Qwen/Qwen2.5-0.5B-Instruct --mode delta --n 600 --out models/probe-qwen
 uv run pytest -q
+```
+
+## Website
+
+`site/` builds a static site into `site-dist/`: landing page, docs and results from this repo, and a demo that runs
+the real `injguard` wheel and bundled lexical model in the visitor's browser with Pyodide (no server). Inference no
+longer needs scikit-learn (a small linear model with a parity test against sklearn), which keeps the demo download
+small. Deploy (after `vercel link --project injguard` in `site/`):
+
+```bash
+cd site && npm ci && npm run deploy   # pytest, ruff, build wheel + site, vercel deploy --prod
 ```
 
 ## Limits (read before deploying)

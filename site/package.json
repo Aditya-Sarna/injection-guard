@@ -1,0 +1,10 @@
+{
+  "name": "injguard-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "deploy": "cd .. && uv run pytest -q && uv run ruff check src tests && cd site && node build.mjs && cp -r .vercel ../site-dist/ && vercel deploy --prod --yes --cwd ../site-dist"
+  },
+  "devDependencies": { "esbuild": "0.28.2", "marked": "18.1.3" }
+}
