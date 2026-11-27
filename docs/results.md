@@ -67,3 +67,19 @@ A linear probe on how the *agent model's* internal state shifts after reading co
 ## What was not run
 
 EuroSafeGuard fine-tuning (no weights here), REDACT generation (not public), Meta SecAlign and CaMeL (need their models or code and a GPU), and a live Codex session (Codex not installed; hooks were tested with recorded payloads matching the published schema).
+
+## Update: retrained on more real documents (28 November 2026)
+
+The bundled model was retrained with twice as much real benign text (READMEs, guides and code from installed packages), half of it documents and a third of those kept whole, because hooks scan whole files. Files are now split by content hash, so a file vendored in two places can't be in both train and test. Same test split and metric definitions as above (from `injguard train`).
+
+| Source | Before | After |
+| --- | --- | --- |
+| All: AUROC | 0.958 | 0.960 |
+| deepset (direct): AUROC | 0.868 | 0.864 |
+| Safe-Guard (direct, eval-only): AUROC | 0.898 | 0.892 |
+| NotInject (benign with trigger words): FPR | 0.212 | 0.248 |
+| Hard negatives: FPR | 0.154 | 0.179 |
+| Dolly (benign natural text): FPR | 0.012 | 0.016 |
+| Real local code and docs (benign): FPR | 0.002 | 0.005 |
+
+On 109 distinct real package READMEs scanned whole, the share flagged as an injection fell from 19% to 15%, and from 3 of 18 to 1 of 18 for READMEs whose content was never used in training. Trigger-word false alarms (NotInject) remain the main weakness of both this model and the off-the-shelf DeBERTa; use the `uncertain` band as a warning, not a block.
