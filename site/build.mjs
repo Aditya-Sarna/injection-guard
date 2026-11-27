@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, hero, md } from "./sitekit.mjs";
+import { build, hero, installBlock, installScript, md } from "./sitekit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -60,8 +60,7 @@ ${hero({ title: "injguard", lede: "Catch the instructions hidden in what your ag
 </div>
 
 <h2>Get started</h2>
-<pre><code>pip install injguard
-injguard install codex        # or: injguard install claude-code</code></pre>
+${installBlock(site, wheel, "injguard install claude-code   # or: injguard install codex")}
 <p>Open your agent and approve the new hooks. From then on, injguard checks what your agent reads. See the <a href="/install">install guide</a> for MCP clients and the local service.</p>
 
 <h2>Good to know</h2>
@@ -79,6 +78,7 @@ const pages = [
 
 build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" }] });
 const idx = join(out, "index.html");
+writeFileSync(join(out, "install.sh"), installScript(site, wheel, "injguard"));
 writeFileSync(idx, readFileSync(idx, "utf8").replace("<body>", `<body data-wheel="/py/${wheel}">`).replace('<script src="/demo.js" defer></script>', '<script type="module" src="/demo.js"></script>'));
 await esbuild({ entryPoints: [join(here, "demo.js")], outfile: join(out, "demo.js"), bundle: true, minify: true, format: "esm", target: "es2022", logLevel: "warning" });
 console.log(`built ${out} (wheel ${wheel})`);

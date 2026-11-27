@@ -162,3 +162,27 @@ export function build(site, pages, outDir, { assets = [] } = {}) {
   writeFileSync(join(outDir, "vercel.json"), JSON.stringify({ cleanUrls: true, trailingSlash: false, headers: [{ source: "/(.*)", headers }, ...(site.extraHeaders ?? [])] }, null, 2));
   for (const a of assets) if (existsSync(a.from)) cpSync(a.from, join(outDir, a.to), { recursive: true });
 }
+
+// One-line installer for a Python tool served from this site. uv brings its own Python, so nothing else is needed.
+export function installScript(site, wheel, command) {
+  const url = `${site.url}/py/${wheel}`;
+  return `#!/bin/sh
+# Installs ${site.name} (${command}) from ${site.url}
+set -eu
+if ! command -v uv >/dev/null 2>&1; then
+  echo "Installing uv, the Python package manager (https://docs.astral.sh/uv/)..."
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  PATH="$HOME/.local/bin:$PATH"
+fi
+uv tool install --force --quiet "${url}"
+uv tool update-shell >/dev/null 2>&1 || true
+echo "${site.name} is installed. Run: ${command} --help"
+echo "(Open a new terminal first if the command is not found.)"
+`;
+}
+
+export function installBlock(site, wheel, next) {
+  return `<pre><code>curl -LsSf ${site.url}/install.sh | sh
+${next}</code></pre>
+<p class="small muted">Works on macOS and Linux, with no Python setup needed. On Windows, or to install by hand: <code>uv tool install ${site.url}/py/${wheel}</code></p>`;
+}

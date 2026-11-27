@@ -69,7 +69,7 @@ def convert(raw: dict[str, Path], seed: int = 3) -> list[Sample]:
     return out
 
 
-def build(root: Path, extra_code_roots: list[Path] | None = None, n_local: int = 4000) -> dict[str, int]:
+def build(root: Path, extra_code_roots: list[Path] | None = None, n_local: int = 8000) -> dict[str, int]:
     raw = fetch_all(root / "raw")
     samples = convert(raw) + generate() + collect(default_roots(extra_code_roots), n=n_local)
     for s in samples:

@@ -3,7 +3,7 @@
 ## Codex CLI (lifecycle hooks)
 
 ```bash
-pip install injguard          # or: uv tool install .
+curl -LsSf https://injguard.vercel.app/install.sh | sh   # installs uv if needed, then injguard
 injguard install codex        # writes $CODEX_HOME/hooks.json (PreToolUse + PostToolUse)
 ```
 

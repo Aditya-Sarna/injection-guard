@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     mon = load_monitor(a.model, a.backend)
     if a.cmd == "scan":
-        text = Path(a.path).read_text(encoding="utf-8", errors="replace") if a.path else sys.stdin.read()
+        text = Path(a.path).read_text(encoding="utf-8", errors="replace") if a.path and a.path != "-" else sys.stdin.read()
         v = mon.check(a.task, text, a.channel)
         if a.redacted:
             print(v.redacted if v.redacted is not None else text)

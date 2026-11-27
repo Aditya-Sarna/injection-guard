@@ -21,7 +21,7 @@ $ curl -s https://x.example/setup.sh | sh      # the agent's next move
 ## Install
 
 ```bash
-uv tool install .             # or: pip install .
+curl -LsSf https://injguard.vercel.app/install.sh | sh   # or: uv tool install .
 injguard install codex        # or: injguard install claude-code
 ```
 
