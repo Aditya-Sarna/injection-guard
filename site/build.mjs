@@ -22,7 +22,7 @@ const listing = execFileSync("unzip", ["-l", join(out, "py", wheel)], { encoding
 if (!listing.includes("models/lexical/lexical.npz")) throw new Error("wheel is missing the bundled lexical model");
 
 const site = {
-  name: "injguard", tagline: "catch the instructions hidden in what your agent reads", url: "https://injguard.vercel.app", color: "#6b3fa0",
+  name: "injguard", tagline: "catch the instructions hidden in what your agent reads", url: "https://injguard.vercel.app", repo: "https://github.com/Aditya-Sarna/injection-guard", color: "#6b3fa0",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/install", label: "Install" }],
   footer: "injguard · Free and open source (MIT) · The demo runs entirely in your browser; nothing you paste is sent anywhere.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },

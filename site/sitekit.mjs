@@ -39,7 +39,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .top,main,footer.site .in{max-width:1240px;margin:0 auto;padding-left:24px;padding-right:24px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;padding-top:22px;font-size:15px}
 .top nav{display:flex;gap:4px 22px;flex-wrap:wrap}.top a{color:var(--muted);text-decoration:none}.top a:hover,.top a[aria-current]{color:var(--fg)}
-.top .back{white-space:nowrap}
+.top .back{white-space:nowrap}.top .links{display:flex;gap:4px 22px;flex-wrap:wrap}
+.ghlink{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ghlink .gh{flex:none;position:relative;top:-1px}
 main{padding-bottom:96px}
 .display{font-size:clamp(60px,12.5vw,176px);font-weight:700;letter-spacing:-.05em;line-height:.88;margin:28px 0 30px;padding-bottom:.1em;overflow-wrap:anywhere}
 .lede{font-size:clamp(21px,2.5vw,32px);line-height:1.22;letter-spacing:-.015em;max-width:30ch;margin:0 0 28px}
@@ -74,7 +75,7 @@ label{display:block;font-weight:500;margin:14px 0 6px}
 .badge{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 12px;border-radius:999px;background:#f1f1f1;border:0}
 .out{min-height:3em}.mt0{margin-top:0}
 .actions{margin:0 0 8px}
-footer.site{border-top:1px solid var(--fg);color:var(--muted);font-size:14px}footer.site .in{padding-top:18px;padding-bottom:28px;display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+footer.site{border-top:1px solid var(--fg);color:var(--muted);font-size:14px}footer.site .links{display:flex;gap:4px 22px;flex-wrap:wrap}footer.site .in{padding-top:18px;padding-bottom:28px;display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
 main.prose>*:not(h1):not(.table){max-width:760px}
 @media (max-width:640px){.top,main,footer.site .in{padding-left:16px;padding-right:16px}h2{margin-top:56px}td,th{padding-right:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -96,6 +97,10 @@ function csp(site) {
 }
 
 export const HUB = "https://ai-safety-work.vercel.app";
+
+/** GitHub's mark, drawn in the current text colour. */
+export const GITHUB_ICON = `<svg class="gh" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>`;
+export const githubLink = (repo, label = "GitHub") => `<a class="ghlink" href="${repo}" rel="noopener">${GITHUB_ICON}<span>${esc(label)}</span></a>`;
 
 /** Swiss-style hero: huge name, one-sentence promise, optional paragraph, facts table and actions. */
 export function hero({ title, lede, sub = "", facts = [], actions = [] }) {
@@ -127,11 +132,11 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><nav aria-label="${esc(site.name)}">${nav}</nav>${site.hub === false ? "" : `<a class="back" href="${HUB}">← All work</a>`}</header>
+<header class="top"><nav aria-label="${esc(site.name)}">${nav}</nav><span class="links">${site.repo ? githubLink(site.repo) : ""}${site.hub === false ? "" : `<a class="back" href="${HUB}">← All work</a>`}</span></header>
 <main id="main"${prose ? ' class="prose"' : ""}>
 ${body}
 </main>
-<footer class="site"><div class="in"><span>${site.footer}</span>${site.hub === false ? "" : `<a href="${HUB}">All work</a>`}</div></footer>
+<footer class="site"><div class="in"><span>${site.footer}</span><span class="links">${site.repo ? githubLink(site.repo, "Source code") : ""}${site.hub === false ? "" : `<a href="${HUB}">All work</a>`}</span></div></footer>
 ${scripts.map((s) => `<script src="${s}" defer></script>`).join("\n")}
 </body>
 </html>
